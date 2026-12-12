@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第五人格学力検定</title>
+<style>
+  :root{
+    --paper:#fbf8f1; --ink:#1d1b18; --sub:#6b655b; --line:#2a2722; --soft:#e7e1d4;
+    --red:#b3261e; --accent:#2f4a6d; --ok:#2e6b3a;
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+    --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#d9d3c5;color:var(--ink);font-family:var(--mincho);-webkit-text-size-adjust:100%}
+  .sheet{max-width:640px;margin:0 auto;min-height:100vh;background:var(--paper);padding:20px 16px 60px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+  h1{font-size:26px;letter-spacing:.12em;text-align:center;margin:8px 0 4px}
+  .edition{text-align:center;color:var(--sub);font-size:14px;margin-bottom:18px}
+  .box{border:2px solid var(--line);padding:14px;margin:14px 0}
+  .box h2{font-size:16px;margin:0 0 8px;font-family:var(--gothic)}
+  .notes{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
+  label.field{display:block;font-family:var(--gothic);font-size:14px;margin:10px 0 4px}
+  input[type=text],textarea{width:100%;font-size:16px;padding:10px;border:1.5px solid var(--line);
+    background:#fff;border-radius:0;font-family:var(--gothic);color:var(--ink)}
+  textarea{min-height:120px;line-height:1.6;resize:vertical}
+  .btn{display:block;width:100%;font-family:var(--gothic);font-size:17px;font-weight:700;padding:14px;
+    margin:14px 0 0;border:2px solid var(--line);background:var(--ink);color:#fff;cursor:pointer}
+  .btn.sub{background:#fff;color:var(--ink)}
+  .btn:disabled{opacity:.4}
+  .sample{background:#fff3d6;border:1.5px dashed #b88a1d;color:#6b4e0b;font-family:var(--gothic);
+    font-size:13px;padding:8px 10px;margin:10px 0}
+  table.dist{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  table.dist td,table.dist th{border:1px solid var(--line);padding:6px 8px}
+  table.dist th{background:var(--soft);font-family:var(--gothic);font-weight:600}
+  td.num{text-align:right;font-family:var(--gothic)}
+
+  /* 問題用紙 */
+  .paperhead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px double var(--line);
+    padding-bottom:8px;margin-bottom:6px;font-family:var(--gothic);font-size:13px}
+  .paperhead b{font-family:var(--mincho);font-size:18px;letter-spacing:.08em}
+  .daimon{margin-top:26px}
+  .daimon-title{display:flex;align-items:baseline;gap:10px;border-left:6px solid var(--ink);padding:4px 10px;
+    background:var(--soft);font-weight:700;font-size:18px}
+  .daimon-title small{margin-left:auto;font-family:var(--gothic);font-weight:500;font-size:13px;color:var(--sub)}
+  .q{border-bottom:1px solid var(--soft);padding:14px 2px}
+  .qhead{display:flex;align-items:center;gap:6px;font-family:var(--gothic);font-size:13px;margin-bottom:6px}
+  .qno{font-weight:700;font-size:15px}
+  .tag{border:1px solid var(--sub);color:var(--sub);padding:0 6px;font-size:11px;line-height:18px}
+  .tag.l-応用{border-color:var(--red);color:var(--red)}
+  .pts{margin-left:auto;color:var(--sub)}
+  .qtext{font-size:16px;line-height:1.75;margin:0 0 10px}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;border:1.5px solid #bdb6a6;background:#fff;padding:10px 12px;
+    font-family:var(--gothic);font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .opt .mark{flex:none;width:22px;height:22px;border:1.5px solid var(--line);display:grid;place-items:center;
+    font-size:13px;font-weight:700}
+  .opt.round .mark{border-radius:50%}
+  .opt.on{border-color:var(--ink);background:#f1ece0}
+  .opt.on .mark{background:var(--ink);color:#fff}
+  .tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tfrow .opt{justify-content:center;font-size:24px;padding:8px;font-family:var(--mincho)}
+  .matchrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-family:var(--gothic);font-size:15px}
+  .matchrow span{flex:0 0 38%}
+  select{flex:1;font-size:16px;padding:8px;border:1.5px solid var(--line);background:#fff;border-radius:0;color:var(--ink)}
+  .progress{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--soft);
+    font-family:var(--gothic);font-size:13px;padding:8px 0;display:flex;justify-content:space-between}
+
+  /* 結果 */
+  .scorebig{text-align:center;margin:16px 0}
+  .scorebig .n{font-size:44px;font-weight:700;font-family:var(--gothic)}
+  .scorebig .d{color:var(--sub);font-family:var(--gothic)}
+  .pending{color:var(--red);font-family:var(--gothic);font-size:14px;text-align:center}
+  .code{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:90px;word-break:break-all}
+  .review .q{padding:10px 2px}
+  .judge{font-family:var(--gothic);font-size:13px;margin-top:6px;line-height:1.6}
+  .judge .ok{color:var(--ok);font-weight:700}
+  .judge .ng{color:var(--red);font-weight:700}
+
+  /* 採点 */
+  .essayans{background:#fff;border:1.5px solid #bdb6a6;padding:10px;font-family:var(--gothic);font-size:15px;
+    line-height:1.7;white-space:pre-wrap;margin:6px 0}
+  .model{font-family:var(--gothic);font-size:13px;color:var(--sub);line-height:1.7}
+  .model b{color:var(--ink)}
+  .ptsel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ptsel button{min-width:44px;height:40px;font-size:16px;font-family:var(--gothic);border:1.5px solid var(--line);
+    background:#fff;color:var(--ink)}
+  .ptsel button.on{background:var(--ink);color:#fff}
+  #card{width:100%;border:1px solid var(--soft);margin-top:12px}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+  .modal.show{display:flex}
+  .modal .in{background:var(--paper);border:2px solid var(--line);padding:18px;max-width:420px;width:100%;font-family:var(--gothic);font-size:15px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--gothic);
+    font-size:14px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+  .toast.show{opacity:1}
+  .small{font-family:var(--gothic);font-size:13px;color:var(--sub);line-height:1.7}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="sheet" id="app"></div>
+<div class="modal" id="modal"><div class="in" id="modalIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="questions.js"></script>
+<script>
+(function(){
+  "use strict";
+  const EXAM = window.EXAM;
+  const KEY = "idv-kentei-v1";
+  const CODE_PREFIX = "IDVK1-";
+  const RANKS = [ // 合計点の割合（200点満点の 180,160,140,120,100,80 と同じ割合）
+    {min:.90, name:"特級"}, {min:.80, name:"1級"}, {min:.70, name:"準1級"},
+    {min:.60, name:"2級"}, {min:.50, name:"準2級"}, {min:.40, name:"3級"}
+  ];
+  const app = document.getElementById("app");
+
+  // ---------- 問題にIDをつける ----------
+  const ALL = [];
+  EXAM.sections.forEach((s, si) => {
+    s.no = si + 1;
+    s.questions.forEach((q, qi) => { q.id = s.no + "-" + (qi + 1); q.no = qi + 1; q.sec = s; ALL.push(q); });
+    s.max = s.questions.reduce((a, q) => a + q.points, 0);
+  });
+  const TOTAL_MAX = ALL.reduce((a, q) => a + q.points, 0);
+
+  // ---------- 保存 ----------
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ return null; } }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  let state = load() || { name:"", answers:{}, submitted:false, startedAt:null, code:"" };
+
+  // ---------- 共通 ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const NUM = ["①","②","③","④","⑤","⑥","⑦","⑧"];
+  function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 1600); }
+  function modal(html, buttons){
+    const m = document.getElementById("modal"), i = document.getElementById("modalIn");
+    i.innerHTML = html + buttons.map((b, k) => `<button class="btn ${b.sub?"sub":""}" data-k="${k}">${esc(b.label)}</button>`).join("");
+    i.querySelectorAll("button[data-k]").forEach(el => el.onclick = () => { m.classList.remove("show"); buttons[+el.dataset.k].fn && buttons[+el.dataset.k].fn(); });
+    m.classList.add("show");
+  }
+  function norm(s){ return String(s || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase(); }
+  function rankOf(score, max){
+    const r = max ? score / max : 0;
+    for (const k of RANKS) if (r >= k.min - 1e-9) return k.name;
+    return "認定なし";
+  }
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(()=>toast("コピーしました"), ()=>fallback());
+    } else fallback();
+    function fallback(){
+      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); toast("コピーしました"); } catch(e){ toast("長押しでコピーしてください"); }
+      ta.remove();
+    }
+  }
+
+  // ---------- 自動採点 ----------
+  function isAnswered(q, a){
+    if (a === undefined || a === null) return false;
+    if (q.type === "multi") return Array.isArray(a) && a.length > 0;
+    if (q.type === "match") return Array.isArray(a) && a.every(v => v !== null && v !== undefined && v !== "");
+    if (q.type === "fill" || q.type === "essay") return String(a).trim() !== "";
+    return true;
+  }
+  function autoCorrect(q, a){
+    if (!isAnswered(q, a)) return false;
+    switch (q.type) {
+      case "tf": return a === q.answer;
+      case "choice": return a === q.answer;
+      case "multi": { const x = [...a].sort().join(","), y = [...q.answer].sort().join(","); return x === y; }
+      case "fill": return q.answers.some(ans => norm(ans) === norm(a));
+      case "match": return q.answer.every((v, i) => Number(a[i]) === v);
+    }
+    return false;
+  }
+  function scoreAll(answers, essayPoints){
+    const bySec = EXAM.sections.map(s => ({ name:s.name, no:s.no, max:s.max, score:0, pending:0 }));
+    ALL.forEach(q => {
+      const row = bySec[q.sec.no - 1];
+      if (q.type === "essay") {
+        if (essayPoints && essayPoints[q.id] !== undefined) row.score += essayPoints[q.id];
+        else row.pending += q.points;
+      } else if (autoCorrect(q, answers[q.id])) row.score += q.points;
+    });
+    const total = bySec.reduce((a, r) => a + r.score, 0);
+    const pending = bySec.reduce((a, r) => a + r.pending, 0);
+    return { bySec, total, pending };
+  }
+
+  // ---------- 答案コード ----------
+  function encode(obj){
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+    return CODE_PREFIX + btoa(bin);
+  }
+  function decode(code){
+    code = String(code).trim().replace(/\s+/g, "");
+    if (!code.startsWith(CODE_PREFIX)) throw new Error("prefix");
+    const bin = atob(code.slice(CODE_PREFIX.length));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  // ---------- 画面：表紙 ----------
+  function viewCover(){
+    const counts = EXAM.sections.map(s => `<tr><td>第${s.no}問</td><td>${esc(s.name)}</td><td class="num">${s.max}点</td></tr>`).join("");
+    const resume = state.startedAt && !state.submitted;
+    app.innerHTML = `
+      <h1>${esc(EXAM.title)}</h1>
+      <div class="edition">${esc(EXAM.edition)}</div>
+      ${EXAM.sample ? `<div class="sample">これは見本版です。問題は仕組みを確認するための見本で、本番の問題ではありません。</div>` : ""}
+      <div class="box">
+        <h2>受験上の注意</h2>
+        <ol class="notes">
+          <li>試験時間に制限はありません。途中でページを閉じても、この端末に解答が残ります。</li>
+          <li>問題は全部で${ALL.length}問、${TOTAL_MAX}点満点です。</li>
+          <li>記述問題は提出後に${esc(EXAM.contact)}が採点します。</li>
+          <li>解答を終えたら「答案コード」を${esc(EXAM.contact)}に送ってください。</li>
+          <li>攻略サイトやゲーム画面を見ながら解答しないでください。</li>
+        </ol>
+      </div>
+      <div class="box">
+        <h2>出題の構成</h2>
+        <table class="dist"><tr><th>大問</th><th>分野</th><th>配点</th></tr>${counts}
+        <tr><th colspan="2">合計</th><th class="num">${TOTAL_MAX}点</th></tr></table>
+      </div>
+      <label class="field" for="nm">受験者名（成績表に載ります）</label>
+      <input type="text" id="nm" maxlength="20" placeholder="例：かな" value="${esc(state.name)}">
+      <button class="btn" id="start">${resume ? "続きから解く" : "試験を始める"}</button>
+      ${state.submitted ? `<button class="btn sub" id="toResult">提出した答案を見る</button>` : ""}
+      ${(resume || state.submitted) ? `<button class="btn sub" id="reset">最初から受け直す</button>` : ""}
+    `;
+    document.getElementById("start").onclick = () => {
+      const nm = document.getElementById("nm").value.trim();
+      if (!nm) { toast("受験者名を入れてください"); return; }
+      if (state.submitted) { state = { name:nm, answers:{}, submitted:false, startedAt:Date.now(), code:"" }; }
+      state.name = nm; if (!state.startedAt) state.startedAt = Date.now(); save(); viewExam();
+    };
+    const tr = document.getElementById("toResult"); if (tr) tr.onclick = viewResult;
+    const rs = document.getElementById("reset");
+    if (rs) rs.onclick = () => modal("<p>今の解答をすべて消して、最初から受け直しますか？</p>", [
+      { label:"消して受け直す", fn:() => { const n = state.name; state = { name:n, answers:{}, submitted:false, startedAt:null, code:"" }; save(); viewCover(); } },
+      { label:"やめる", sub:true }
+    ]);
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- 画面：問題用紙 ----------
+  function qInput(q){
+    const a = state.answers[q.id];
+    if (q.type === "tf") {
+      return `<div class="tfrow">
+        <div class="opt round ${a===true?"on":""}" data-v="true"><span>○</span></div>
+        <div class="opt round ${a===false?"on":""}" data-v="false"><span>×</span></div></div>`;
+    }
+    if (q.type === "choice") {
+      return `<div class="opts">${q.options.map((o, i) => `<div class="opt round ${a===i?"on":""}" data-v="${i}"><span class="mark">${i+1}</span><span>${esc(o)}</span></div>`).join("")}</div>`;
+    }
+    if (q.type === "multi") {
+      const set = Array.isArray(a) ? a : [];
+      return `<div class="small">当てはまるものをすべて選ぶ</div><div class="opts">${q.options.map((o, i) => `<div class="opt ${set.includes(i)?"on":""}" data-v="${i}"><span class="mark">${set.includes(i)?"✓":""}</span><span>${esc(o)}</span></div>`).join("")}</div>`;
+    }
+    if (q.type === "fill") {
+      return `<input type="text" data-fill placeholder="［　　］に入る言葉" value="${esc(a || "")}">`;
+    }
+    if (q.type === "match") {
+      const arr = Array.isArray(a) ? a : [];
+      return q.items.map((it, i) => `<div class="matchrow"><span>${NUM[i]||""} ${esc(it)}</span>
+        <select data-m="${i}"><option value="">選ぶ</option>${q.options.map((o, k) => `<option value="${k}" ${String(arr[i])===String(k)?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`).join("");
+    }
+    if (q.type === "essay") {
+      return `<textarea data-essay placeholder="ここに解答を書く">${esc(a || "")}</textarea>`;
+    }
+    return "";
+  }
+  function answeredCount(){ return ALL.filter(q => isAnswered(q, state.answers[q.id])).length; }
+  function updateProgress(){
+    const el = document.getElementById("prog"); if (el) el.textContent = `解答済み ${answeredCount()} / ${ALL.length}問`;
+  }
+  function viewExam(){
+    let html = `
+      <div class="paperhead"><b>${esc(EXAM.title)}　問題用紙</b><span>受験者：${esc(state.name)}</span></div>
+      <div class="progress"><span id="prog"></span><span>${TOTAL_MAX}点満点</span></div>
+      ${EXAM.sample ? `<div class="sample">見本版の問題です。</div>` : ""}`;
+    EXAM.sections.forEach(s => {
+      html += `<section class="daimon"><div class="daimon-title">第${s.no}問　${esc(s.name)}<small>${s.max}点</small></div>`;
+      s.questions.forEach(q => {
+        html += `<div class="q" data-q="${q.id}">
+          <div class="qhead"><span class="qno">問${q.no}</span><span class="tag l-${q.level}">${esc(q.level)}</span><span class="pts">${q.points}点</span></div>
+          <p class="qtext">${esc(q.text)}</p>${qInput(q)}</div>`;
+      });
+      html += `</section>`;
+    });
+    html += `<button class="btn" id="submit">答案を提出する</button><button class="btn sub" id="back">表紙に戻る</button>`;
+    app.innerHTML = html;
+    updateProgress();
+
+    app.querySelectorAll(".q").forEach(box => {
+      const q = ALL.find(x => x.id === box.dataset.q);
+      box.querySelectorAll(".opt").forEach(op => op.onclick = () => {
+        const v = op.dataset.v;
+        if (q.type === "tf") state.answers[q.id] = (v === "true");
+        else if (q.type === "choice") state.answers[q.id] = +v;
+        else if (q.type === "multi") {
+          const set = new Set(Array.isArray(state.answers[q.id]) ? state.answers[q.id] : []);
+          set.has(+v) ? set.delete(+v) : set.add(+v);
+          state.answers[q.id] = [...set].sort();
+        }
+        save(); refreshQ(box, q);
+      });
+      const f = box.querySelector("[data-fill]"); if (f) f.oninput = () => { state.answers[q.id] = f.value; save(); updateProgress(); };
+      const e = box.querySelector("[data-essay]"); if (e) e.oninput = () => { state.answers[q.id] = e.value; save(); updateProgress(); };
+      box.querySelectorAll("select[data-m]").forEach(sel => sel.onchange = () => {
+        const arr = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : q.items.map(() => null);
+        arr[+sel.dataset.m] = sel.value === "" ? null : +sel.value;
+        state.answers[q.id] = arr; save(); updateProgress();
+      });
+    });
+    document.getElementById("back").onclick = viewCover;
+    document.getElementById("submit").onclick = () => {
+      const left = ALL.length - answeredCount();
+      modal(`<p>${left ? `まだ<b>${left}問</b>解答していません。<br>` : ""}答案を提出しますか？<br>提出後は解答を変えられません。</p>`, [
+        { label:"提出する", fn:submit }, { label:"見直す", sub:true }
+      ]);
+    };
+    window.scrollTo(0, 0);
+  }
+  function refreshQ(box, q){
+    const head = box.querySelector(".qhead").outerHTML, text = box.querySelector(".qtext").outerHTML;
+    box.innerHTML = head + text + qInput(q);
+    box.querySelectorAll(".opt").forEach(op => op.onclick = () => {
+      const v = op.dataset.v;
+      if (q.type === "tf") state.answers[q.id] = (v === "true");
+      else if (q.type === "choice") state.answers[q.id] = +v;
+      else if (q.type === "multi") {
+        const set = new Set(Array.isArray(state.answers[q.id]) ? state.answers[q.id] : []);
+        set.has(+v) ? set.delete(+v) : set.add(+v);
+        state.answers[q.id] = [...set].sort();
+      }
+      save(); refreshQ(box, q);
+    });
+    updateProgress();
+  }
+  function submit(){
+    state.submitted = true;
+    state.code = encode({ v:1, ed:EXAM.edition, n:state.name, t:Date.now(), a:state.answers });
+    save(); viewResult();
+  }
+
+  // ---------- 画面：受験者の結果 ----------
+  function answerLabel(q, a){
+    if (!isAnswered(q, a)) return "（無解答）";
+    if (q.type === "tf") return a ? "○" : "×";
+    if (q.type === "choice") return `${a+1}. ${q.options[a]}`;
+    if (q.type === "multi") return a.map(i => q.options[i]).join("、");
+    if (q.type === "match") return q.items.map((it, i) => `${it}→${q.options[a[i]]}`).join("、");
+    return String(a);
+  }
+  function correctLabel(q){
+    if (q.type === "tf") return q.answer ? "○" : "×";
+    if (q.type === "choice") return `${q.answer+1}. ${q.options[q.answer]}`;
+    if (q.type === "multi") return q.answer.map(i => q.options[i]).join("、");
+    if (q.type === "match") return q.items.map((it, i) => `${it}→${q.options[q.answer[i]]}`).join("、");
+    if (q.type === "fill") return q.answers[0];
+    return "";
+  }
+  function viewResult(){
+    const r = scoreAll(state.answers, null);
+    const rows = r.bySec.map(s => `<tr><td>第${s.no}問 ${esc(s.name)}</td><td class="num">${s.score}${s.pending?` <span style="color:var(--red)">＋記述${s.pending}点分</span>`:""} / ${s.max}</td></tr>`).join("");
+    let review = "";
+    ALL.forEach(q => {
+      if (q.no === 1) review += `<div class="daimon-title" style="margin-top:18px">第${q.sec.no}問　${esc(q.sec.name)}</div>`;
+      const a = state.answers[q.id];
+      let judge;
+      if (q.type === "essay") judge = `<span class="ng" style="color:var(--sub)">採点待ち</span>`;
+      else judge = autoCorrect(q, a) ? `<span class="ok">正解 ＋${q.points}点</span>` : `<span class="ng">不正解</span>　正解：${esc(correctLabel(q))}`;
+      review += `<div class="q"><div class="qhead"><span class="qno">問${q.no}</span><span class="pts">${q.points}点</span></div>
+        <div class="qtext" style="font-size:15px">${esc(q.text)}</div>
+        <div class="judge">あなたの解答：${esc(answerLabel(q, a))}<br>${judge}${q.explain?`<br><span style="color:var(--sub)">${esc(q.explain)}</span>`:""}</div></div>`;
+    });
+    app.innerHTML = `
+      <div class="paperhead"><b>答案提出済み</b><span>受験者：${esc(state.name)}</span></div>
+      <div class="scorebig"><div class="d">自動採点の得点</div><div class="n">${r.total}<span style="font-size:20px"> / ${TOTAL_MAX}点</span></div></div>
+      ${r.pending ? `<div class="pending">記述問題（${r.pending}点分）は${esc(EXAM.contact)}の採点待ちです。<br>級は採点後に決まります。</div>` : ""}
+      <div class="box">
+        <h2>答案コード</h2>
+        <p class="small">下のコードをすべてコピーして、${esc(EXAM.contact)}に送ってください。採点が終わると成績表の画像が届きます。</p>
+        <textarea class="code" id="code" readonly>${esc(state.code)}</textarea>
+        <button class="btn" id="copy">答案コードをコピー</button>
+      </div>
+      <div class="box"><h2>大問ごとの得点（記述を除く）</h2><table class="dist">${rows}</table></div>
+      <div class="review"><h2 style="font-size:17px;margin:20px 0 0">答え合わせ</h2>${review}</div>
+      <button class="btn sub" id="back">表紙に戻る</button>`;
+    document.getElementById("copy").onclick = () => copyText(state.code);
+    document.getElementById("back").onclick = viewCover;
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- 画面：採点（主催者用） ----------
+  let grading = null;
+  function viewAdmin(){
+    app.innerHTML = `
+      <h1 style="font-size:22px">採点ページ</h1>
+      <div class="edition">主催者用</div>
+      <label class="field" for="incode">受験者から届いた答案コード</label>
+      <textarea class="code" id="incode" placeholder="IDVK1- から始まるコードを貼り付け"></textarea>
+      <button class="btn" id="read">読み込む</button>
+      <div id="gradeArea"></div>`;
+    document.getElementById("read").onclick = () => {
+      try {
+        const d = decode(document.getElementById("incode").value);
+        if (d.ed && d.ed !== EXAM.edition) toast("問題の版が違う答案です（" + d.ed + "）");
+        grading = { data:d, essay:{} };
+        renderGrading();
+      } catch(e){ toast("コードを読み込めませんでした"); }
+    };
+    window.scrollTo(0, 0);
+  }
+  function renderGrading(){
+    const d = grading.data, area = document.getElementById("gradeArea");
+    const essays = ALL.filter(q => q.type === "essay");
+    let html = `<div class="box"><h2>受験者：${esc(d.n)}</h2><div class="small">提出：${new Date(d.t).toLocaleString("ja-JP")}</div></div>`;
+    essays.forEach(q => {
+      const sel = grading.essay[q.id];
+      html += `<div class="q">
+        <div class="qhead"><span class="qno">第${q.sec.no}問 問${q.no}</span><span class="tag l-応用">記述</span><span class="pts">${q.points}点</span></div>
+        <p class="qtext" style="font-size:15px">${esc(q.text)}</p>
+        <div class="essayans">${esc(d.a[q.id] || "（無解答）")}</div>
+        <div class="model"><b>模範解答</b>　${esc(q.model)}<br><b>採点基準</b><br>${q.criteria.map(c => "・" + esc(c)).join("<br>")}</div>
+        <div class="ptsel" data-q="${q.id}">${Array.from({length:q.points+1}, (_, k) => `<button class="${sel===k?"on":""}" data-p="${k}">${k}</button>`).join("")}</div>
+      </div>`;
+    });
+    const done = essays.every(q => grading.essay[q.id] !== undefined);
+    html += `<button class="btn" id="make" ${done?"":"disabled"}>${done ? "成績表を作る" : "記述問題すべてに点数をつけてください"}</button><div id="cardArea"></div>`;
+    area.innerHTML = html;
+    area.querySelectorAll(".ptsel").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
+      grading.essay[g.dataset.q] = +b.dataset.p; const y = window.scrollY; renderGrading(); window.scrollTo(0, y);
+    }));
+    const mk = document.getElementById("make"); if (done) mk.onclick = makeCard;
+  }
+
+  // ---------- 成績表の画像 ----------
+  function makeCard(){
+    const d = grading.data, r = scoreAll(d.a, grading.essay), rank = rankOf(r.total, TOTAL_MAX);
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    const MIN = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
+    const GOT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    g.fillStyle = "#fbf8f1"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#1d1b18"; g.lineWidth = 6; g.strokeRect(40, 40, W-80, H-80);
+    g.lineWidth = 2; g.strokeRect(54, 54, W-108, H-108);
+    g.fillStyle = "#1d1b18"; g.textAlign = "center";
+    g.font = `700 64px ${MIN}`; g.fillText("成 績 表", W/2, 170);
+    g.font = `500 34px ${MIN}`; g.fillText(EXAM.title + (EXAM.sample ? "（見本版）" : ""), W/2, 230);
+    g.beginPath(); g.moveTo(120, 265); g.lineTo(W-120, 265); g.stroke();
+    g.textAlign = "left"; g.font = `500 30px ${GOT}`; g.fillStyle = "#6b655b"; g.fillText("受験者", 120, 330);
+    g.fillStyle = "#1d1b18"; g.font = `700 52px ${MIN}`; g.fillText(d.n, 240, 334);
+    // 合計
+    g.fillStyle = "#6b655b"; g.font = `500 30px ${GOT}`; g.fillText("合計点", 120, 440);
+    g.fillStyle = "#1d1b18"; g.font = `700 120px ${GOT}`; g.fillText(String(r.total), 120, 560);
+    const tw = g.measureText(String(r.total)).width;
+    g.font = `500 44px ${GOT}`; g.fillText(`/ ${TOTAL_MAX}点`, 130 + tw, 560);
+    // 級のはんこ
+    const cx = 830, cy = 470, R = 125;
+    g.strokeStyle = "#b3261e"; g.fillStyle = "#b3261e"; g.lineWidth = 8;
+    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R-14, 0, Math.PI*2); g.stroke();
+    g.textAlign = "center"; g.font = `700 ${rank.length >= 4 ? 62 : 78}px ${MIN}`; g.fillText(rank, cx, cy + 26);
+    g.font = `500 24px ${GOT}`; g.fillText("認定", cx, cy + 72);
+    // 大問別
+    g.textAlign = "left"; g.fillStyle = "#1d1b18"; g.font = `700 32px ${GOT}`; g.fillText("大問ごとの得点", 120, 660);
+    const top = 690, rowH = 72, barX = 520, barW = 300;
+    r.bySec.forEach((s, i) => {
+      const y = top + i * rowH;
+      g.fillStyle = i % 2 ? "#fbf8f1" : "#f1ece0"; g.fillRect(100, y, W-200, rowH);
+      g.fillStyle = "#1d1b18"; g.font = `500 28px ${GOT}`; g.fillText(`第${s.no}問`, 120, y + 47);
+      g.font = `700 30px ${MIN}`; g.fillText(s.name, 220, y + 47);
+      g.fillStyle = "#e7e1d4"; g.fillRect(barX, y + 25, barW, 22);
+      g.fillStyle = "#2f4a6d"; g.fillRect(barX, y + 25, s.max ? barW * s.score / s.max : 0, 22);
+      g.fillStyle = "#1d1b18"; g.textAlign = "right"; g.font = `700 30px ${GOT}`; g.fillText(`${s.score} / ${s.max}`, W-120, y + 47);
+      g.textAlign = "left";
+    });
+    g.strokeStyle = "#1d1b18"; g.lineWidth = 2; g.strokeRect(100, top, W-200, rowH * r.bySec.length);
+    g.fillStyle = "#6b655b"; g.font = `500 24px ${GOT}`; g.textAlign = "right";
+    const dt = new Date(); g.fillText(`${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日　採点`, W-100, H-90);
+    const url = c.toDataURL("image/png");
+    document.getElementById("cardArea").innerHTML = `
+      <img id="card" src="${url}" alt="成績表">
+      <p class="small">画像を長押しすると保存できます。</p>
+      <a class="btn sub" style="text-align:center;text-decoration:none" href="${url}" download="成績表_${esc(d.n)}.png">画像を保存</a>`;
+    document.getElementById("card").scrollIntoView({ behavior:"smooth" });
+  }
+
+  // ---------- 起動 ----------
+  function route(){
+    if (location.hash === "#saiten") viewAdmin();
+    else if (state.submitted && state.code && location.hash !== "#top") viewResult();
+    else viewCover();
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
